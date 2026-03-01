@@ -1,0 +1,25 @@
+[ExtensionOf(tableStr(GLVehicleTable))]
+public void initValue()
+{
+    super();
+
+    // Rule 1: Set Default Value
+    this.Status = GLVehicleStatus::Available;
+}
+
+public boolean validateWrite()
+{
+    boolean ret;
+
+    ret = super();
+
+    // Rule 2: Validation Logic
+    // strStartsWith is a built-in X++ function
+    if (!strStartsWith(this.VehicleId, "VIN-"))
+    {
+        // checkFailed outputs a red error message to the user
+        ret = checkFailed("Vehicle ID must start with 'VIN-'.");
+    }
+
+    return ret;
+}

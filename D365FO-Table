@@ -1,25 +1,28 @@
-[ExtensionOf(tableStr(GLVehicleTable))]
-public void initValue()
+[Control("String")]
+class CID // This is the field on the Student Table
 {
-    super();
-
-    // Rule 1: Set Default Value
-    this.Status = GLVehicleStatus::Available;
-}
-
-public boolean validateWrite()
-{
-    boolean ret;
-
-    ret = super();
-
-    // Rule 2: Validation Logic
-    // strStartsWith is a built-in X++ function
-    if (!strStartsWith(this.VehicleId, "VIN-"))
+    public void lookup(FormControl _formControl, str _filterStr)
     {
-        // checkFailed outputs a red error message to the user
-        ret = checkFailed("Vehicle ID must start with 'VIN-'.");
-    }
+        // 1. Initialize the SysTableLookup for CourseTable
+        SysTableLookup sysTableLookup = SysTableLookup::newParameters(tableNum(CourseTable), _formControl);
+        
+        // 2. Add the columns you want to show (mimicking Level 2/3)
+        sysTableLookup.addLookupfield(fieldNum(CourseTable, CID));
+        sysTableLookup.addLookupfield(fieldNum(CourseTable, CName));
+        sysTableLookup.addLookupfield(fieldNum(CourseTable, Duration));
 
-    return ret;
+        // 3. Create a Query to filter out Duration = 0
+        Query query = new Query();
+        QueryBuildDataSource qbds = query.addDataSource(tableNum(CourseTable));
+        
+        // This is the "Level 1" magic: The Filter
+        qbds.addRange(fieldNum(CourseTable, Duration)).value(queryNotValue(0));
+
+        // 4. Pass the query to the lookup and execute
+        sysTableLookup.parmQuery(query);
+        sysTableLookup.performFormLookup();
+        
+        // Note: We do NOT call super() here because we want our custom lookup 
+        // to completely replace the Level 2/3/4 automatic behavior.
+    }
 }
